@@ -200,7 +200,7 @@ class Sketch {
 		this.beforeCapture = [];
 		/** @type {import('./exports.svelte').RecordListener[]} */
 		this.beforeRecord = [];
-		/** @type {import('./exports.svelte').CaptureListener[]} */
+		/** @type {import('./exports.svelte').AfterCaptureListener[]} */
 		this.afterCapture = [];
 		/** @type {import('./exports.svelte').RecordListener[]} */
 		this.afterRecord = [];
@@ -900,7 +900,7 @@ class Sketch {
 	}
 
 	/**
-	 * @param {import('./exports.svelte').CaptureListener} fn
+	 * @param {import('./exports.svelte').AfterCaptureListener} fn
 	 */
 	onAfterCapture(fn) {
 		this.afterCapture.push(fn);
