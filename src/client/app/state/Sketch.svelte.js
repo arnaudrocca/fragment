@@ -17,6 +17,13 @@ import { map } from '@fragment/utils/math.utils.js';
 const noop = () => {};
 
 /**
+ * Value of each prop in the code of its sketch. When a file is saved, the sketches that did not
+ * change are created again from the same props, which hold the values of the panel by then.
+ * @type {WeakMap<InstanceProp, any>}
+ */
+const initialValues = new WeakMap();
+
+/**
  * @typedef InstanceProp
  * @property {any} value
  * @property {Record<string, any>} params
@@ -381,6 +388,11 @@ class Sketch {
 				propsFolders: previousPropsFolders = [],
 			} = previous.toJSON();
 
+			// toJSON() leaves data URLs out, as they are too large for the Local Storage
+			Object.keys(previousProps).forEach((key) => {
+				previousProps[key].value = previous.props[key].value;
+			});
+
 			restoreProps(previousProps);
 			restorePropsFoldersState(previousPropsFolders);
 		} else {
@@ -450,7 +462,11 @@ class Sketch {
 		let __disabled =
 			typeof disabled === 'function' ? disabled : () => disabled ?? false;
 
-		let initialValue = deepClone(value);
+		if (!initialValues.has(instanceProp)) {
+			initialValues.set(instanceProp, deepClone(value));
+		}
+
+		let initialValue = deepClone(initialValues.get(instanceProp));
 
 		if (group && !propsGroupsCollection.includes(group)) {
 			propsGroupsCollection.push(group);
